@@ -2,146 +2,860 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Test API F1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registre des Infractions F1 — FIA Stewards API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --canvas: #f5f6f8;
+      --sheet: #ffffff;
+      --ink: #111827;
+      --slate: #4b5563;
+      --line: #dfe3ea;
+      --line-strong: #c5ccd6;
+      --fia-red: #c8102e;
+      --fia-red-dark: #9e0c24;
+      --fia-red-tint: #fdf2f4;
+      --teal: #0f766e;
+      --teal-tint: #f0fdfa;
+      --amber: #b45309;
+      --amber-tint: #fffbeb;
+      --font-display: 'Barlow Condensed', system-ui, sans-serif;
+      --font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --r: 6px;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      max-width: 1100px;
-      margin: 20px auto;
-      padding: 0 16px;
-      background: #fafafa;
-      color: #222;
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-ui);
       font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    h1 { font-size: 20px; margin-bottom: 12px; }
-    h2 { font-size: 16px; margin: 0 0 10px; }
-    .box {
-      background: #fff;
-      border: 1px solid #ccc;
-      padding: 14px;
-      margin-bottom: 16px;
+
+    /* En-tête FIA Race Control */
+    .topbar {
+      background: var(--sheet);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .row {
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 24px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
-      margin-bottom: 8px;
+      justify-content: space-between;
+      gap: 16px;
     }
-    button {
-      padding: 6px 12px;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-flag {
+      width: 6px;
+      height: 36px;
+      background: var(--fia-red);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--slate);
+    }
+
+    .session-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .session-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      height: 40px;
+      border-radius: var(--r);
+      border: 1px solid var(--line);
+      background: var(--canvas);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    .session-indicator .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .session-indicator.active {
+      background: var(--teal-tint);
+      border-color: #99f6e4;
+      color: var(--teal);
+    }
+
+    .session-indicator.active .dot {
+      background: var(--teal);
+    }
+
+    .session-indicator.admin {
+      background: var(--fia-red-tint);
+      border-color: #fecdd3;
+      color: var(--fia-red);
+    }
+
+    .session-indicator.admin .dot {
+      background: var(--fia-red);
+    }
+
+    /* Boutons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--r);
+      border: 1px solid var(--line-strong);
+      background: var(--sheet);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 600;
       cursor: pointer;
-      border: 1px solid #888;
-      background: #eee;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    button:hover { background: #e2e2e2; }
-    input, select, textarea {
-      padding: 5px 8px;
-      border: 1px solid #bbb;
+
+    .btn:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
     }
+
+    .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .btn-red {
+      background: var(--fia-red);
+      border-color: var(--fia-red);
+      color: #ffffff;
+    }
+
+    .btn-red:hover {
+      background: var(--fia-red-dark);
+      border-color: var(--fia-red-dark);
+    }
+
+    .btn-dark {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: #1f2937;
+      border-color: #1f2937;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--slate);
+    }
+
+    .btn-ghost:hover {
+      background: #eef0f4;
+      color: var(--ink);
+    }
+
+    /* Navigation par onglets */
+    .nav-strip {
+      background: var(--sheet);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      position: relative;
+      height: 48px;
+      padding: 0 16px;
+      border: none;
+      background: transparent;
+      color: var(--slate);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.14s ease;
+    }
+
+    .nav-tab:hover { color: var(--ink); }
+
+    .nav-tab[aria-selected="true"] {
+      color: var(--ink);
+    }
+
+    .nav-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--fia-red);
+    }
+
+    /* Grille principale */
+    .workspace {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .sheet {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 22px;
+    }
+
+    .sheet-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+
+    .sheet-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .sheet-head p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--slate);
+    }
+
+    .endpoint-chip {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--slate);
+      background: var(--canvas);
+      border: 1px solid var(--line);
+      padding: 5px 10px;
+      border-radius: 4px;
+    }
+
+    /* Bandeau d'alerte contextuelle */
+    .notice {
+      padding: 12px 14px;
+      border-radius: var(--r);
+      border: 1px solid var(--line);
+      background: var(--canvas);
+      font-size: 13.5px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .notice.show { display: block; }
+    .notice.ok { background: var(--teal-tint); border-color: #99f6e4; color: #115e59; }
+    .notice.err { background: var(--fia-red-tint); border-color: #fecdd3; color: var(--fia-red-dark); }
+    .notice.warn { background: var(--amber-tint); border-color: #fde68a; color: #92400e; }
+
+    /* Table de chronométrage / pilotes */
+    .table-wrap { overflow-x: auto; }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
     }
-    th, td {
-      border: 1px solid #ddd;
-      padding: 6px 8px;
+
+    th {
       text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate);
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line-strong);
+      white-space: nowrap;
     }
-    th { background: #f0f0f0; }
-    pre {
-      background: #f4f4f4;
-      border: 1px solid #ddd;
-      padding: 10px;
-      overflow-x: auto;
-      max-height: 360px;
-      margin: 8px 0 0;
+
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
     }
-    .ok { color: #0a6e2d; font-weight: bold; }
-    .ko { color: #b91c1c; font-weight: bold; }
-    .team-block {
-      border: 1px solid #ddd;
-      padding: 10px;
-      margin-top: 10px;
+
+    tbody tr:hover {
+      background: #fafbfc;
     }
+
+    .driver-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .livery-bar {
+      width: 4px;
+      height: 30px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .driver-name {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 14.5px;
+    }
+
+    .driver-sub {
+      font-size: 12px;
+      color: var(--slate);
+    }
+
+    /* Barre de super-licence 12 segments */
+    .licence-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .licence-ticks {
+      display: grid;
+      grid-template-columns: repeat(12, 6px);
+      gap: 2px;
+    }
+
+    .tick {
+      height: 14px;
+      border-radius: 1px;
+      background: #e5e7eb;
+    }
+
+    .tick.on { background: var(--teal); }
+    .tick.warn { background: var(--amber); }
+    .tick.danger { background: var(--fia-red); }
+
+    .licence-num {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      min-width: 38px;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-tag.actif {
+      background: var(--teal-tint);
+      color: var(--teal);
+      border: 1px solid #99f6e4;
+    }
+
+    .status-tag.suspendu {
+      background: var(--fia-red);
+      color: #ffffff;
+    }
+
+    /* Cartes Écuries */
+    .teams-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .team-sheet {
+      border: 1px solid var(--line);
+      border-left-width: 5px;
+      border-radius: var(--r);
+      background: var(--sheet);
+      padding: 16px 18px;
+    }
+
+    .team-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .team-title {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .team-meta {
+      font-size: 12.5px;
+      color: var(--slate);
+      font-family: var(--font-mono);
+    }
+
+    .roster-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 9px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 640px) {
+      .roster-row { grid-template-columns: 1fr; }
+    }
+
+    /* Formulaires & Filtres */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r);
+      background: var(--sheet);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+    }
+
+    .field textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 10px;
+      align-items: end;
+      padding: 14px;
+      background: var(--canvas);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .filter-bar { grid-template-columns: 1fr; }
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Inspecteur HTTP / JSON */
+    .inspector {
+      position: sticky;
+      top: 84px;
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+
+    .inspector-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inspector-head h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .http-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: var(--canvas);
+      border: 1px solid var(--line);
+      color: var(--slate);
+    }
+
+    .http-code.s2 { background: var(--teal-tint); border-color: #99f6e4; color: var(--teal); }
+    .http-code.s4 { background: var(--amber-tint); border-color: #fde68a; color: var(--amber); }
+    .http-code.s5 { background: var(--fia-red-tint); border-color: #fecdd3; color: var(--fia-red); }
+
+    .inspector-req {
+      padding: 10px 16px;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+      word-break: break-all;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inspector pre {
+      margin: 0;
+      padding: 16px;
+      background: #14171f;
+      color: #e5e7eb;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      max-height: 540px;
+      overflow: auto;
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--slate);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--r);
+      background: var(--canvas);
+    }
+
+    .empty-state p { margin: 0 0 12px; }
+
+    .mono { font-family: var(--font-mono); font-size: 13px; }
   </style>
 </head>
 <body>
-  <h1>Test API F1 - Infractions</h1>
-
-  <!-- Auth JWT -->
-  <div class="box">
-    <h2>1. Connexion JWT</h2>
-    <div class="row">
-      <button type="button" onclick="login('admin', 'admin123')">Login admin</button>
-      <button type="button" onclick="login('user', 'user123')">Login user</button>
-      <button type="button" onclick="logout()">Logout</button>
-      <span id="authInfo" class="ko">Non connecté</span>
-    </div>
-  </div>
-
-  <!-- Pilotes titulaires -->
-  <div class="box">
-    <h2>2. Pilotes titulaires (GET /api/drivers/starters)</h2>
-    <button type="button" onclick="loadStarters()">Afficher les titulaires</button>
-    <div id="startersOut"></div>
-  </div>
-
-  <!-- Ecuries et pilotes -->
-  <div class="box">
-    <h2>3. Écuries &amp; modification des pilotes (PUT /api/teams/{id}/drivers)</h2>
-    <button type="button" onclick="loadTeams()">Afficher les écuries</button>
-    <div id="teamsOut"></div>
-  </div>
-
-  <!-- Liste infractions + filtres -->
-  <div class="box">
-    <h2>4. Liste des infractions (GET /api/infractions)</h2>
-    <div class="row">
-      <label>teamId: <input id="fTeam" type="number" min="1" style="width:70px"></label>
-      <label>driverId: <input id="fDriver" type="number" min="1" style="width:70px"></label>
-      <label>date: <input id="fDate" type="date"></label>
-      <button type="button" onclick="loadInfractions()">Filtrer</button>
-      <button type="button" onclick="resetFilters()">Tout afficher</button>
-    </div>
-    <div id="infractionsOut"></div>
-  </div>
-
-  <!-- Ajouter infraction -->
-  <div class="box">
-    <h2>5. Infliger une infraction (POST /api/infractions - ADMIN)</h2>
-    <form onsubmit="addInfraction(event)">
-      <div class="row">
-        <select id="targetType">
-          <option value="driver">Pilote (driverId)</option>
-          <option value="team">Écurie (teamId)</option>
-        </select>
-        <input id="targetId" type="number" min="1" value="1" placeholder="ID" style="width:70px" required>
-        <input id="raceName" type="text" value="Grand Prix de Silverstone" placeholder="Nom course" style="width:210px" required>
-        <input id="penaltyPoints" type="number" min="1" max="15" value="3" placeholder="Points" style="width:80px">
-        <input id="fineAmount" type="number" min="1" value="10000" placeholder="Amende €" style="width:100px">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-flag" aria-hidden="true"></div>
+        <div>
+          <h1>Registre des Infractions Formule 1</h1>
+          <p>Direction de course Symfony 7.4 — Vincent &amp; Mattis Daquin</p>
+        </div>
       </div>
-      <div class="row">
-        <input id="description" type="text" value="Non-respect des limites de piste" placeholder="Description" style="flex:1; min-width:260px" required>
-        <button type="submit">Envoyer</button>
-      </div>
-    </form>
-  </div>
 
-  <!-- Sortie brute JSON -->
-  <div class="box">
-    <h2>Dernière réponse JSON (<span id="lastMeta">aucune</span>)</h2>
-    <pre id="rawJson">{}</pre>
-  </div>
+      <div class="session-bar" aria-label="Session JWT">
+        <span id="sessionIndicator" class="session-indicator">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="sessionText">Hors session</span>
+        </span>
+        <button type="button" class="btn btn-red" onclick="login('admin', 'admin123')">Connecter Admin</button>
+        <button type="button" class="btn" onclick="login('user', 'user123')">Connecter User</button>
+        <button type="button" class="btn btn-ghost" onclick="logout()">Déconnecter</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-strip" aria-label="Vues du registre">
+    <div class="nav-inner" role="tablist">
+      <button type="button" class="nav-tab" role="tab" aria-selected="true" onclick="openTab('starters', this)">Grille des titulaires</button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" onclick="openTab('teams', this)">Écuries et effectifs</button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" onclick="openTab('infractions', this)">Journal des infractions</button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" onclick="openTab('sanction', this)">Prononcer une sanction</button>
+    </div>
+  </nav>
+
+  <main class="workspace">
+    <section>
+      <div id="globalNotice" class="notice" role="status" aria-live="polite"></div>
+
+      <!-- 1. Pilotes titulaires -->
+      <div id="panel-starters" class="panel active">
+        <div class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2>Pilotes titulaires de la saison</h2>
+              <p>Seuls les pilotes au rôle titulaire sont retournés, avec leur écurie et l'état de leur super-licence.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="endpoint-chip">GET /api/drivers/starters</span>
+              <button type="button" class="btn btn-dark" onclick="loadStarters()">Actualiser</button>
+            </div>
+          </div>
+          <div id="startersBody">
+            <div class="empty-state">
+              <p>Connecte une session JWT ci-dessus ou clique sur « Actualiser » pour vérifier le refus 401 sans token.</p>
+              <button type="button" class="btn" onclick="loadStarters()">Tester GET /api/drivers/starters</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Écuries & Modification des pilotes -->
+      <div id="panel-teams" class="panel">
+        <div class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2>Écuries et répartition des pilotes</h2>
+              <p>Chaque écurie dispose de 3 pilotes maximum dont 2 titulaires au plus. Modifie les rôles ci-dessous pour tester les règles métier.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="endpoint-chip">PUT /api/teams/{id}/drivers</span>
+              <button type="button" class="btn btn-dark" onclick="loadTeams()">Charger les écuries</button>
+            </div>
+          </div>
+          <div id="teamsBody">
+            <div class="empty-state">
+              <p>Charge les 5 écuries pour consulter les motoristes et modifier la répartition titulaire / réserviste.</p>
+              <button type="button" class="btn" onclick="loadTeams()">Charger les écuries</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Journal des infractions -->
+      <div id="panel-infractions" class="panel">
+        <div class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2>Journal des infractions</h2>
+              <p>Historique complet des amendes en euros et pénalités en points, filtrable par écurie, pilote et date.</p>
+            </div>
+            <span class="endpoint-chip">GET /api/infractions</span>
+          </div>
+
+          <div class="filter-bar">
+            <div class="field">
+              <label for="fTeam">Écurie</label>
+              <select id="fTeam">
+                <option value="">Toutes les écuries</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fDriver">Pilote</label>
+              <select id="fDriver">
+                <option value="">Tous les pilotes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fDate">Date de course</label>
+              <input id="fDate" type="date">
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-dark" onclick="loadInfractions()">Filtrer</button>
+              <button type="button" class="btn" onclick="resetFilters()">Effacer</button>
+            </div>
+          </div>
+
+          <div id="infractionsBody">
+            <div class="empty-state">
+              <p>Clique sur « Filtrer » pour afficher toutes les infractions enregistrées.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Prononcer une sanction (ADMIN) -->
+      <div id="panel-sanction" class="panel">
+        <div class="sheet">
+          <div class="sheet-head">
+            <div>
+              <h2>Prononcer une sanction</h2>
+              <p>Réservé au rôle Administrateur. Inflige une amende, une pénalité (12 points max) ou les deux à un pilote ou une écurie.</p>
+            </div>
+            <span class="endpoint-chip">POST /api/infractions</span>
+          </div>
+
+          <form onsubmit="submitSanction(event)">
+            <div class="form-grid">
+              <div class="field">
+                <label for="sTargetType">Cible de la sanction</label>
+                <select id="sTargetType" onchange="syncTargetOptions()">
+                  <option value="driver">Un pilote</option>
+                  <option value="team">Une écurie</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sTargetId" id="sTargetLabel">Pilote concerné</label>
+                <select id="sTargetId"></select>
+              </div>
+              <div class="field">
+                <label for="sRace">Grand Prix / Course</label>
+                <input id="sRace" type="text" value="Grand Prix de Silverstone" required>
+              </div>
+              <div class="field">
+                <label for="sDate">Date et heure (optionnel)</label>
+                <input id="sDate" type="text" placeholder="2026-07-05 16:00:00">
+              </div>
+              <div class="field">
+                <label for="sPoints">Pénalité en points (1 à 12)</label>
+                <input id="sPoints" type="number" min="1" max="15" value="3">
+              </div>
+              <div class="field">
+                <label for="sFine">Amende en euros (€)</label>
+                <input id="sFine" type="number" min="1" step="any" value="15000">
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:14px;">
+              <label for="sDesc">Motif officiel de la décision</label>
+              <textarea id="sDesc" required>Manœuvre dangereuse au freinage du virage 9 ayant contraint un concurrent hors piste.</textarea>
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-red">Enregistrer la sanction</button>
+              <button type="button" class="btn" onclick="presetSuspension()">Préparer un cas de suspension (&lt; 1 pt)</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inspecteur HTTP / JSON -->
+    <aside class="inspector" aria-label="Inspecteur des échanges API">
+      <div class="inspector-head">
+        <h3>Inspecteur HTTP</h3>
+        <span id="httpCode" class="http-code">Prêt</span>
+      </div>
+      <div class="inspector-req">
+        <span id="reqLine">En attente d'une requête</span>
+        <button type="button" class="btn btn-ghost" style="min-height:30px; padding:0 8px; font-size:12px;" onclick="copyJson()">Copier</button>
+      </div>
+      <pre id="jsonPre">{
+  "status": "Connecte-toi en Admin ou User pour interroger l'API."
+}</pre>
+    </aside>
+  </main>
 
   <script>
-    let token = null;
+    const TEAM_COLORS = {
+      'Scuderia Ferrari': '#DC0000',
+      'Red Bull Racing': '#1E41FF',
+      'Mercedes-AMG Petronas': '#00A19B',
+      'McLaren F1 Team': '#FF8000',
+      'Alpine F1 Team': '#0090FF',
+    };
 
-    async function callApi(method, url, body = null) {
+    let jwt = null;
+    let cachedTeams = [];
+    let cachedDrivers = [];
+
+    function teamColor(name) {
+      return TEAM_COLORS[name] || '#374151';
+    }
+
+    function showNotice(text, type = 'ok') {
+      const el = document.getElementById('globalNotice');
+      el.textContent = text;
+      el.className = 'notice show ' + type;
+    }
+
+    function clearNotice() {
+      const el = document.getElementById('globalNotice');
+      el.className = 'notice';
+    }
+
+    function openTab(id, tabBtn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+      document.getElementById('panel-' + id).classList.add('active');
+      tabBtn.setAttribute('aria-selected', 'true');
+      clearNotice();
+
+      if (jwt) {
+        if (id === 'starters') loadStarters();
+        if (id === 'teams') loadTeams();
+        if (id === 'infractions') loadInfractions();
+        if (id === 'sanction' && !cachedTeams.length) loadTeams(false);
+      }
+    }
+
+    async function api(method, url, body = null) {
       const headers = { 'Accept': 'application/json' };
       if (body !== null) headers['Content-Type'] = 'application/json';
-      if (token) headers['Authorization'] = 'Bearer ' + token;
+      if (jwt) headers['Authorization'] = 'Bearer ' + jwt;
+
+      document.getElementById('reqLine').textContent = `${method} ${url}`;
 
       const res = await fetch(url, {
         method,
@@ -149,108 +863,269 @@
         body: body !== null ? JSON.stringify(body) : undefined,
       });
 
-      const text = await res.text();
-      let data = text;
-      try { data = JSON.parse(text); } catch (_) {}
+      const raw = await res.text();
+      let data = raw;
+      try { data = JSON.parse(raw); } catch (_) {}
 
-      document.getElementById('lastMeta').textContent = `${method} ${url} -> HTTP ${res.status}`;
-      document.getElementById('rawJson').textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+      const codeEl = document.getElementById('httpCode');
+      codeEl.textContent = `HTTP ${res.status}`;
+      codeEl.className = 'http-code ' + (res.status < 300 ? 's2' : res.status < 500 ? 's4' : 's5');
+
+      const display = (data && typeof data === 'object' && data.token)
+        ? { ...data, token: data.token.slice(0, 44) + '…' }
+        : data;
+      document.getElementById('jsonPre').textContent = typeof display === 'string'
+        ? display
+        : JSON.stringify(display, null, 2);
+
       return { ok: res.ok, status: res.status, data };
     }
 
     async function login(username, password) {
-      const r = await callApi('POST', '/api/login_check', { username, password });
-      if (r.ok && r.data.token) {
-        token = r.data.token;
-        const el = document.getElementById('authInfo');
-        el.textContent = 'Connecté en tant que ' + username;
-        el.className = 'ok';
+      clearNotice();
+      const res = await api('POST', '/api/login_check', { username, password });
+      if (!res.ok || !res.data.token) {
+        showNotice('Échec de connexion JWT.', 'err');
+        return;
       }
+
+      jwt = res.data.token;
+      const ind = document.getElementById('sessionIndicator');
+      const txt = document.getElementById('sessionText');
+      if (username === 'admin') {
+        ind.className = 'session-indicator admin';
+        txt.textContent = 'Admin (ROLE_ADMIN)';
+      } else {
+        ind.className = 'session-indicator active';
+        txt.textContent = 'User (ROLE_USER)';
+      }
+
+      await loadTeams(false);
+      await loadStarters();
+      showNotice(`Session JWT ouverte pour ${username}.`, 'ok');
     }
 
     function logout() {
-      token = null;
-      const el = document.getElementById('authInfo');
-      el.textContent = 'Non connecté';
-      el.className = 'ko';
+      jwt = null;
+      document.getElementById('sessionIndicator').className = 'session-indicator';
+      document.getElementById('sessionText').textContent = 'Hors session';
+      showNotice('Session fermée. Les routes /api/* renvoient désormais HTTP 401.', 'warn');
+    }
+
+    function renderLicenceBar(points) {
+      const cls = points <= 2 ? 'danger' : points <= 6 ? 'warn' : 'on';
+      let ticks = '';
+      for (let i = 1; i <= 12; i++) {
+        ticks += `<span class="tick ${i <= points ? cls : ''}"></span>`;
+      }
+      return `
+        <div class="licence-wrap">
+          <div class="licence-ticks" aria-label="${points} points sur 12">${ticks}</div>
+          <span class="licence-num">${points}/12</span>
+        </div>
+      `;
     }
 
     async function loadStarters() {
-      const r = await callApi('GET', '/api/drivers/starters');
-      const div = document.getElementById('startersOut');
-      if (!r.ok) { div.innerHTML = '<p class="ko">Erreur HTTP ' + r.status + '</p>'; return; }
+      const res = await api('GET', '/api/drivers/starters');
+      const container = document.getElementById('startersBody');
+      if (!res.ok) {
+        container.innerHTML = `<div class="empty-state"><p>Accès refusé (HTTP ${res.status}). Connecte une session JWT en haut à droite.</p></div>`;
+        return;
+      }
 
-      div.innerHTML = '<table><tr><th>ID</th><th>Pilote</th><th>Écurie</th><th>Moteur</th><th>Points</th><th>Statut</th></tr>' +
-        r.data.starters.map(d =>
-          `<tr><td>${d.id}</td><td>${d.firstName} ${d.lastName}</td><td>${d.team.name}</td><td>${d.team.engineBrand}</td><td>${d.licencePoints}</td><td>${d.status}</td></tr>`
-        ).join('') + '</table>';
+      const rows = res.data.starters.map(d => `
+        <tr>
+          <td>
+            <div class="driver-cell">
+              <span class="livery-bar" style="background:${teamColor(d.team.name)}"></span>
+              <div>
+                <div class="driver-name">${d.firstName} ${d.lastName}</div>
+                <div class="driver-sub">ID #${d.id} — Début F1 : ${d.f1StartDate}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div><strong>${d.team.name}</strong></div>
+            <div class="driver-sub">Moteur ${d.team.engineBrand}</div>
+          </td>
+          <td>${renderLicenceBar(d.licencePoints)}</td>
+          <td><span class="status-tag ${d.status}">${d.status}</span></td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pilote titulaire</th>
+                <th>Écurie et moteur</th>
+                <th>Super-licence</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
     }
 
-    async function loadTeams() {
-      const r = await callApi('GET', '/api/teams');
-      const div = document.getElementById('teamsOut');
-      if (!r.ok) { div.innerHTML = '<p class="ko">Erreur HTTP ' + r.status + '</p>'; return; }
+    function populateSelectors() {
+      const fTeam = document.getElementById('fTeam');
+      const fDriver = document.getElementById('fDriver');
+      const prevTeam = fTeam.value;
+      const prevDriver = fDriver.value;
 
-      div.innerHTML = r.data.map(t => `
-        <div class="team-block" data-team="${t.id}">
-          <strong>#${t.id} ${t.name}</strong> (Moteur: ${t.engine.brand} | ${t.driversCount} pilotes, ${t.startersCount} titulaires)
-          <table>
-            <tr><th>ID</th><th>Pilote</th><th>Points</th><th>Statut</th><th>Rôle</th></tr>
-            ${t.drivers.map(d => `
-              <tr>
-                <td>${d.id}</td>
-                <td>${d.firstName} ${d.lastName}</td>
-                <td>${d.licencePoints}</td>
-                <td>${d.status}</td>
-                <td>
-                  <select class="drv-role" data-id="${d.id}">
-                    <option value="titulaire" ${d.role === 'titulaire' ? 'selected' : ''}>titulaire</option>
-                    <option value="reserviste" ${d.role === 'reserviste' ? 'selected' : ''}>reserviste</option>
-                  </select>
-                </td>
-              </tr>
-            `).join('')}
-          </table>
-          <button type="button" style="margin-top:8px" onclick="saveTeam(${t.id})">Sauvegarder les rôles</button>
+      fTeam.innerHTML = '<option value="">Toutes les écuries</option>' +
+        cachedTeams.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      fTeam.value = prevTeam;
+
+      fDriver.innerHTML = '<option value="">Tous les pilotes</option>' +
+        cachedDrivers.map(d => `<option value="${d.id}">${d.firstName} ${d.lastName} (${d.teamName})</option>`).join('');
+      fDriver.value = prevDriver;
+
+      syncTargetOptions();
+    }
+
+    function syncTargetOptions() {
+      const type = document.getElementById('sTargetType').value;
+      const label = document.getElementById('sTargetLabel');
+      const select = document.getElementById('sTargetId');
+      if (type === 'driver') {
+        label.textContent = 'Pilote concerné';
+        select.innerHTML = cachedDrivers.length
+          ? cachedDrivers.map(d => `<option value="${d.id}">#${d.id} ${d.firstName} ${d.lastName} (${d.licencePoints} pts — ${d.status})</option>`).join('')
+          : '<option value="1">Pilote #1</option>';
+      } else {
+        label.textContent = 'Écurie concernée';
+        select.innerHTML = cachedTeams.length
+          ? cachedTeams.map(t => `<option value="${t.id}">#${t.id} ${t.name}</option>`).join('')
+          : '<option value="1">Écurie #1</option>';
+      }
+    }
+
+    async function loadTeams(render = true) {
+      const res = await api('GET', '/api/teams');
+      const container = document.getElementById('teamsBody');
+      if (!res.ok) {
+        if (render) {
+          container.innerHTML = `<div class="empty-state"><p>Impossible de charger les écuries (HTTP ${res.status}).</p></div>`;
+        }
+        return;
+      }
+
+      cachedTeams = res.data;
+      cachedDrivers = [];
+      cachedTeams.forEach(t => {
+        t.drivers.forEach(d => cachedDrivers.push({ ...d, teamName: t.name }));
+      });
+      populateSelectors();
+
+      if (!render) return;
+
+      container.innerHTML = '<div class="teams-stack">' + cachedTeams.map(t => `
+        <div class="team-sheet" data-team="${t.id}" style="border-left-color:${teamColor(t.name)}">
+          <div class="team-top">
+            <h3 class="team-title">${t.name}</h3>
+            <span class="team-meta">Moteur ${t.engine.brand} | ${t.driversCount}/3 pilotes | ${t.startersCount}/2 titulaires</span>
+          </div>
+          ${t.drivers.map(d => `
+            <div class="roster-row">
+              <div>
+                <div class="driver-name">${d.firstName} ${d.lastName}</div>
+                <div class="driver-sub">ID #${d.id} — ${d.licencePoints} pts sur la licence (${d.status})</div>
+              </div>
+              <span class="status-tag ${d.status}">${d.status}</span>
+              <select class="role-input" data-driver="${d.id}" aria-label="Rôle de ${d.firstName} ${d.lastName}" style="min-height:38px; padding:4px 10px; border:1px solid var(--line-strong); border-radius:var(--r);">
+                <option value="titulaire" ${d.role === 'titulaire' ? 'selected' : ''}>Titulaire</option>
+                <option value="reserviste" ${d.role === 'reserviste' ? 'selected' : ''}>Réserviste</option>
+              </select>
+            </div>
+          `).join('')}
+          <div class="actions">
+            <button type="button" class="btn btn-dark" onclick="saveTeam(${t.id})">Enregistrer la composition</button>
+          </div>
         </div>
-      `).join('');
+      `).join('') + '</div>';
     }
 
     async function saveTeam(teamId) {
-      const block = document.querySelector(`.team-block[data-team="${teamId}"]`);
-      const drivers = Array.from(block.querySelectorAll('.drv-role')).map(s => ({
-        id: Number(s.dataset.id),
-        role: s.value,
+      clearNotice();
+      const card = document.querySelector(`.team-sheet[data-team="${teamId}"]`);
+      const drivers = Array.from(card.querySelectorAll('.role-input')).map(sel => ({
+        id: Number(sel.dataset.driver),
+        role: sel.value,
       }));
-      const r = await callApi('PUT', `/api/teams/${teamId}/drivers`, { drivers });
-      if (r.ok) loadTeams();
+      const res = await api('PUT', `/api/teams/${teamId}/drivers`, { drivers });
+      if (res.ok) {
+        showNotice('Composition de l\'écurie mise à jour.', 'ok');
+        loadTeams(true);
+      } else {
+        showNotice(res.data.error || `Refus métier (HTTP ${res.status}).`, 'err');
+      }
     }
 
     async function loadInfractions() {
       const p = new URLSearchParams();
-      if (document.getElementById('fTeam').value) p.set('teamId', document.getElementById('fTeam').value);
-      if (document.getElementById('fDriver').value) p.set('driverId', document.getElementById('fDriver').value);
-      if (document.getElementById('fDate').value) p.set('date', document.getElementById('fDate').value);
+      const t = document.getElementById('fTeam').value;
+      const d = document.getElementById('fDriver').value;
+      const dt = document.getElementById('fDate').value;
+      if (t) p.set('teamId', t);
+      if (d) p.set('driverId', d);
+      if (dt) p.set('date', dt);
 
       const url = '/api/infractions' + (p.toString() ? '?' + p.toString() : '');
-      const r = await callApi('GET', url);
-      const div = document.getElementById('infractionsOut');
-      if (!r.ok) { div.innerHTML = '<p class="ko">Erreur HTTP ' + r.status + '</p>'; return; }
+      const res = await api('GET', url);
+      const container = document.getElementById('infractionsBody');
+      if (!res.ok) {
+        container.innerHTML = `<div class="empty-state"><p>Erreur HTTP ${res.status}. Vérifie ta session JWT.</p></div>`;
+        return;
+      }
 
-      if (!r.data.infractions.length) { div.innerHTML = '<p>Aucune infraction.</p>'; return; }
+      if (!res.data.infractions.length) {
+        container.innerHTML = '<div class="empty-state"><p>Aucune infraction ne correspond à ces filtres.</p></div>';
+        return;
+      }
 
-      div.innerHTML = '<table><tr><th>ID</th><th>Course</th><th>Date</th><th>Cible</th><th>Points</th><th>Amende</th><th>Description</th></tr>' +
-        r.data.infractions.map(i => `
+      const rows = res.data.infractions.map(i => {
+        const cible = i.targetType === 'driver'
+          ? `<strong>${i.driver.firstName} ${i.driver.lastName}</strong><div class="driver-sub">${i.driver.teamName} — ${i.driver.licencePoints} pts (${i.driver.status})</div>`
+          : `<strong>${i.team.name}</strong><div class="driver-sub">Sanction écurie</div>`;
+
+        const pts = i.penaltyPoints !== null ? `<strong>-${i.penaltyPoints} pts</strong>` : '—';
+        const fine = i.fineAmount !== null ? `<span class="mono">${i.fineAmount.toLocaleString('fr-FR')} €</span>` : '—';
+
+        return `
           <tr>
-            <td>${i.id}</td>
-            <td>${i.raceName}</td>
-            <td>${i.infractionDate.slice(0, 10)}</td>
-            <td>${i.targetType === 'driver' ? `${i.driver.firstName} ${i.driver.lastName} (${i.driver.status}, ${i.driver.licencePoints} pts)` : i.team.name}</td>
-            <td>${i.penaltyPoints ?? '-'}</td>
-            <td>${i.fineAmount !== null ? i.fineAmount + ' €' : '-'}</td>
-            <td>${i.description}</td>
+            <td>
+              <strong>${i.raceName}</strong>
+              <div class="driver-sub mono">${i.infractionDate.slice(0, 10)}</div>
+            </td>
+            <td>${cible}</td>
+            <td>${pts}</td>
+            <td>${fine}</td>
+            <td style="max-width:260px;">${i.description}</td>
           </tr>
-        `).join('') + '</table>';
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Cible</th>
+                <th>Pénalité</th>
+                <th>Amende</th>
+                <th>Motif</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
     }
 
     function resetFilters() {
@@ -260,22 +1135,56 @@
       loadInfractions();
     }
 
-    async function addInfraction(e) {
-      e.preventDefault();
-      const type = document.getElementById('targetType').value;
-      const body = {
-        raceName: document.getElementById('raceName').value,
-        description: document.getElementById('description').value,
-      };
-      if (type === 'driver') body.driverId = Number(document.getElementById('targetId').value);
-      else body.teamId = Number(document.getElementById('targetId').value);
+    function presetSuspension() {
+      document.getElementById('sTargetType').value = 'driver';
+      syncTargetOptions();
+      const target = cachedDrivers.find(d => d.status === 'actif' && d.licencePoints > 0);
+      if (target) {
+        document.getElementById('sTargetId').value = String(target.id);
+        document.getElementById('sPoints').value = String(target.licencePoints);
+      } else {
+        document.getElementById('sPoints').value = '12';
+      }
+      document.getElementById('sFine').value = '25000';
+      document.getElementById('sRace').value = 'Grand Prix de Silverstone';
+      document.getElementById('sDesc').value = 'Infraction majeure entraînant le retrait des derniers points de super-licence.';
+    }
 
-      const pts = document.getElementById('penaltyPoints').value;
-      const fine = document.getElementById('fineAmount').value;
+    async function submitSanction(event) {
+      event.preventDefault();
+      clearNotice();
+
+      const type = document.getElementById('sTargetType').value;
+      const body = {
+        raceName: document.getElementById('sRace').value.trim(),
+        description: document.getElementById('sDesc').value.trim(),
+      };
+      const targetId = Number(document.getElementById('sTargetId').value);
+      if (type === 'driver') body.driverId = targetId;
+      else body.teamId = targetId;
+
+      const pts = document.getElementById('sPoints').value.trim();
+      const fine = document.getElementById('sFine').value.trim();
+      const dt = document.getElementById('sDate').value.trim();
       if (pts !== '') body.penaltyPoints = Number(pts);
       if (fine !== '') body.fineAmount = Number(fine);
+      if (dt !== '') body.infractionDate = dt;
 
-      await callApi('POST', '/api/infractions', body);
+      const res = await api('POST', '/api/infractions', body);
+      if (res.ok) {
+        if (res.data.driverSuspended) {
+          showNotice(`Sanction enregistrée : ${res.data.infraction.driver.firstName} ${res.data.infraction.driver.lastName} passe automatiquement en statut SUSPENDU (0/12 pts).`, 'err');
+        } else {
+          showNotice('Sanction enregistrée dans le registre.', 'ok');
+        }
+        await loadTeams(false);
+      } else {
+        showNotice(res.data.error || `Action refusée (HTTP ${res.status}).`, 'err');
+      }
+    }
+
+    function copyJson() {
+      navigator.clipboard?.writeText(document.getElementById('jsonPre').textContent);
     }
   </script>
 </body>
