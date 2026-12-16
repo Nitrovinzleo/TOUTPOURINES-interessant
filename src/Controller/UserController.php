@@ -17,7 +17,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * Contrôleur de gestion des comptes utilisateurs (création de comptes API par un ADMIN).
  *
- * [ORAL] Ne renvoie jamais le mot de passe (ni en clair ni haché) dans la réponse JSON.
+ * Ne renvoie jamais le mot de passe (ni en clair ni haché) dans la réponse JSON.
  */
 #[Route('/api/users')]
 class UserController extends AbstractController
@@ -74,7 +74,7 @@ class UserController extends AbstractController
             $user = new User();
             $user->setUsername($username);
             $user->setRoles($isAdmin ? ['ROLE_ADMIN'] : ['ROLE_USER']);
-            // [ORAL] Hachage sécurisé du mot de passe avant persistance en BDD
+            // Hachage sécurisé du mot de passe avant persistance en BDD
             $user->setPassword($this->passwordHasher->hashPassword($user, $password));
 
             $this->entityManager->persist($user);

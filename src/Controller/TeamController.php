@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * Contrôleur des écuries (Teams).
  *
- * [ORAL - Routes exposées]
+ * Routes exposées
  * - GET  /api/teams              : liste toutes les écuries avec leur moteur et leurs pilotes.
  * - GET  /api/teams/{id}         : détail d'une écurie (id strictement entier via requirements '\d+').
  * - PUT/PATCH /api/teams/{id}/drivers : consigne "Ajoutez une route permettant de modifier les pilotes d'une écurie".
@@ -45,7 +45,7 @@ class TeamController extends AbstractController
 
             return new JsonResponse($data, Response::HTTP_OK);
         } catch (\Throwable $exception) {
-            // [ORAL] Consigne : "ne pas renvoyer d'infos sensibles sur l'API, utilisez les logs"
+            // Consigne : "ne pas renvoyer d'infos sensibles sur l'API, utilisez les logs"
             $this->logger->error('Erreur lors de la récupération des écuries.', [
                 'message' => $exception->getMessage(),
             ]);
@@ -59,7 +59,7 @@ class TeamController extends AbstractController
 
     /**
      * Détail d'une écurie par son identifiant.
-     * [ORAL] `requirements: ['id' => '\d+']` + `int $id` assurent un typage strict dans l'URL.
+     * `requirements: ['id' => '\d+']` + `int $id` assurent un typage strict dans l'URL.
      */
     #[Route('/{id}', name: 'api_teams_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function show(int $id): JsonResponse
@@ -90,7 +90,7 @@ class TeamController extends AbstractController
     /**
      * Consigne : "Ajoutez une route permettant de modifier les pilotes d'une écurie".
      *
-     * [ORAL] Accepte PUT et PATCH sur /api/teams/{id}/drivers (avec id strictement numérique).
+     * Accepte PUT et PATCH sur /api/teams/{id}/drivers (avec id strictement numérique).
      * Toute la logique métier (max 3 pilotes, max 2 titulaires, validation) est déléguée à TeamDriverService.
      */
     #[Route('/{id}/drivers', name: 'api_teams_update_drivers', methods: ['PUT', 'PATCH'], requirements: ['id' => '\d+'])]

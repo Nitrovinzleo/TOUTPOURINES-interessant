@@ -11,7 +11,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 /**
  * Entité Engine (Moteur).
  *
- * [ORAL - Pourquoi une entité séparée Engine ?]
+ * Pourquoi une entité séparée Engine ?
  * Consigne : "Chaque écurie possède un moteur qui est d'une marque spécifique
  * (longueur max 100, longueur min 3), seul le nom de la marque nous importe."
  * Créer une table dédiée `engine` évite la duplication de texte (normalisation 3NF) :
@@ -29,7 +29,7 @@ class Engine
 
     /**
      * Nom de la marque du moteur (unique en base, entre 3 et 100 caractères).
-     * [ORAL] `unique: true` empêche de créer deux fois la même marque (ex: deux lignes "Ferrari").
+     * `unique: true` empêche de créer deux fois la même marque (ex: deux lignes "Ferrari").
      */
     #[ORM\Column(length: 100, unique: true)]
     #[Assert\NotBlank(message: 'La marque du moteur est obligatoire.')]
@@ -51,7 +51,7 @@ class Engine
 
     public function __construct()
     {
-        // [ORAL] Doctrine exige d'initialiser chaque Collection dans le constructeur avec ArrayCollection.
+        // Doctrine exige d'initialiser chaque Collection dans le constructeur avec ArrayCollection.
         $this->teams = new ArrayCollection();
     }
 

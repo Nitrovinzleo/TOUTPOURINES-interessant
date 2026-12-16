@@ -10,7 +10,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 /**
  * Fixtures des utilisateurs (comptes de test pour l'authentification JWT).
  *
- * [ORAL - Pourquoi injecter UserPasswordHasherInterface dans la fixture ?]
+ * Pourquoi injecter UserPasswordHasherInterface dans la fixture ?
  * Pour hacher les mots de passe avec le même algorithme que l'application (security.yaml)
  * et ne jamais insérer de mots de passe en clair dans MySQL.
  */

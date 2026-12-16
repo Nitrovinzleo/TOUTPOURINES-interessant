@@ -15,7 +15,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * Garantit que TOUTES les erreurs sous /api/* (403, 404, 405, 500...) renvoient du JSON propre
  * sans jamais fuiter de stacktrace ou d'informations techniques sensibles.
  *
- * [ORAL - Pourquoi ajouter un EventSubscriber sur KernelEvents::EXCEPTION ?]
+ * Pourquoi ajouter un EventSubscriber sur KernelEvents::EXCEPTION ?
  * Consignes du cadre technique :
  * - "tous vos transferts de données seront en JSON"
  * - "mettre les codes HTTP correspondants y compris en cas d'erreurs"

@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 /**
  * Entité Driver (Pilote de Formule 1).
  *
- * [ORAL - Pourquoi séparer `role` (titulaire/reserviste) et `status` (actif/suspendu) ?]
+ * Pourquoi séparer `role` (titulaire/reserviste) et `status` (actif/suspendu) ?
  * - `role` indique la place du pilote dans l'écurie ("titulaire" ou "reserviste").
  * - `status` indique s'il est autorisé à courir ("actif" par défaut, passe à "suspendu"
  *   automatiquement via InfractionService dès que `licencePoints < 1`).
@@ -63,7 +63,7 @@ class Driver
 
     /**
      * Points restants sur la super-licence du pilote (entier, 12 par défaut).
-     * [ORAL] On borne entre 0 et 12 : un pilote démarre à 12 points et perd des points
+     * On borne entre 0 et 12 : un pilote démarre à 12 points et perd des points
      * à chaque pénalité. S'il tombe sous 1 point (donc 0), InfractionService le passe en "suspendu".
      */
     #[ORM\Column(options: ['default' => self::DEFAULT_LICENCE_POINTS])]
@@ -76,7 +76,7 @@ class Driver
 
     /**
      * Date à laquelle le pilote a commencé à conduire en Formule 1.
-     * [ORAL] On utilise DateTimeImmutable plutôt que DateTime pour éviter toute mutation involontaire.
+     * On utilise DateTimeImmutable plutôt que DateTime pour éviter toute mutation involontaire.
      */
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     #[Assert\NotNull(message: 'La date de début en Formule 1 est obligatoire.')]
@@ -104,7 +104,7 @@ class Driver
 
     /**
      * Écurie du pilote.
-     * [ORAL] Consigne : "Un pilote ne peut courir que pour une seule écurie. Un pilote ne peut pas être sans écurie."
+     * Consigne : "Un pilote ne peut courir que pour une seule écurie. Un pilote ne peut pas être sans écurie."
      * -> Relation ManyToOne + JoinColumn(nullable: false) garantit en BDD (NOT NULL)
      * qu'un pilote a toujours EXACTEMENT une écurie.
      */

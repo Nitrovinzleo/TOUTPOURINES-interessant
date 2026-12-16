@@ -8,7 +8,7 @@ use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * Repository de l'entité Engine.
- * [ORAL] Hérite de ServiceEntityRepository : Symfony l'enregistre automatiquement comme service injectable.
+ * Hérite de ServiceEntityRepository : Symfony l'enregistre automatiquement comme service injectable.
  *
  * @extends ServiceEntityRepository<Engine>
  */

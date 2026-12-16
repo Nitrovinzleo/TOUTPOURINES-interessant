@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * Contrôleur des pilotes (Drivers).
  *
- * [ORAL - Consigne couverte]
+ * Consigne couverte
  * "Ajoutez une route permettant de lister les pilotes titulaires de la saison uniquement
  * avec leur écurie associée."
  */
@@ -28,7 +28,7 @@ class DriverController extends AbstractController
 
     /**
      * Retourne uniquement les pilotes titulaires (`role = 'titulaire'`) avec leur écurie associée.
-     * [ORAL] On ne retourne jamais les réservistes sur cette route : le filtre est fait en SQL dans DriverRepository.
+     * On ne retourne jamais les réservistes sur cette route : le filtre est fait en SQL dans DriverRepository.
      */
     #[Route('/starters', name: 'api_drivers_starters', methods: ['GET'])]
     public function listStarters(): JsonResponse

@@ -16,7 +16,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 /**
  * Service métier de gestion des infractions F1 (amendes et/ou pénalités).
  *
- * [ORAL - Quelle consigne précise remplit ce service ?]
+ * Quelle consigne précise remplit ce service ?
  * "Ajoutez un service se déclenchant lors de l'ajout d'une infraction, si le pilote possède
  * moins de 1 point, il passe en statut 'suspendu'."
  *
@@ -124,7 +124,7 @@ class InfractionService
             }
             $penaltyPoints = $payload['penaltyPoints'];
 
-            // [ORAL] Consigne : "Il est impossible de dépasser 12 points d'infraction"
+            // Consigne : "Il est impossible de dépasser 12 points d'infraction"
             if ($penaltyPoints < 1 || $penaltyPoints > Infraction::MAX_PENALTY_POINTS) {
                 throw new BusinessRuleException(
                     sprintf('Impossible d\'infliger plus de %d points d\'infraction (valeur entre 1 et 12).', Infraction::MAX_PENALTY_POINTS),
@@ -185,7 +185,7 @@ class InfractionService
             $newPoints = max(0, $driver->getLicencePoints() - $penaltyPoints);
             $driver->setLicencePoints($newPoints);
 
-            // [ORAL] Cœur de la consigne : "si le pilote possède moins de 1 point, il passe en statut 'suspendu'"
+            // Cœur de la consigne : "si le pilote possède moins de 1 point, il passe en statut 'suspendu'"
             if ($driver->getLicencePoints() < 1) {
                 $driver->setStatus(Driver::STATUS_SUSPENDED);
                 $driverSuspended = true;

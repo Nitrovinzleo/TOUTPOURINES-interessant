@@ -11,7 +11,7 @@ use Doctrine\Persistence\ObjectManager;
 /**
  * Fixtures des 15 pilotes (5 écuries × 3 pilotes = 15 pilotes).
  *
- * [ORAL - Conformité exacte aux consignes]
+ * Conformité exacte aux consignes
  * - 3 pilotes par écurie (impossible d'en avoir plus de 3)
  * - Exactement 2 titulaires + 1 réserviste par écurie
  * - Tous les prénoms (3..50) et noms (3..150) respectent les longueurs imposées

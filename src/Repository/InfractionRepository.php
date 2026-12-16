@@ -25,7 +25,7 @@ class InfractionRepository extends ServiceEntityRepository
      * - par pilote (`$driverId`)
      * - par date (`$date`, format DateTimeImmutable : filtre toute la journée de 00:00:00 à 23:59:59)
      *
-     * [ORAL - Pourquoi utiliser des paramètres liés (:teamId, :driverId, :start, :end) ?]
+     * Pourquoi utiliser des paramètres liés (:teamId, :driverId, :start, :end) ?
      * Doctrine utilise des requêtes préparées PDO : cela protège 100% contre les injections SQL.
      *
      * @return Infraction[]
@@ -69,7 +69,7 @@ class InfractionRepository extends ServiceEntityRepository
 
     /**
      * Calcule le total des points de pénalité déjà infligés à un pilote.
-     * [ORAL] Sert à garantir la règle "Il est impossible de dépasser 12 points d'infraction"
+     * Sert à garantir la règle "Il est impossible de dépasser 12 points d'infraction"
      * même en cumulant plusieurs infractions sur un même pilote.
      */
     public function getTotalPenaltyPointsForDriver(int $driverId): int

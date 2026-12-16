@@ -11,7 +11,7 @@ use Doctrine\Persistence\ObjectManager;
 /**
  * Fixtures des 5 écuries de Formule 1 (consigne : "à minima 5").
  *
- * [ORAL - Pourquoi implémenter DependentFixtureInterface ?]
+ * Pourquoi implémenter DependentFixtureInterface ?
  * Pour imposer l'ordre de chargement des fixtures : EngineFixtures DOIT tourner avant TeamFixtures
  * car chaque écurie a besoin d'un moteur existant (`nullable: false`).
  */

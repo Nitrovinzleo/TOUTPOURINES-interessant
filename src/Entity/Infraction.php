@@ -11,7 +11,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 /**
  * Entité Infraction (Registre des pénalités en points et/ou amendes en euros).
  *
- * [ORAL - Contraintes métier du sujet]
+ * Contraintes métier du sujet
  * 1. Nom de la course (`raceName`) + description (`description`) + date (`infractionDate`).
  * 2. Peut contenir une pénalité en points (`penaltyPoints`), une amende en euros (`fineAmount`), OU les deux.
  * 3. Concerne soit un pilote (`driver`), soit une écurie (`team`), mais jamais les deux en même temps (OU exclusif).
@@ -58,7 +58,7 @@ class Infraction
 
     /**
      * Nombre de points de pénalité (optionnel si une amende est renseignée).
-     * [ORAL] Borné entre 1 et 12 : il est impossible de dépasser 12 points d'infraction.
+     * Borné entre 1 et 12 : il est impossible de dépasser 12 points d'infraction.
      */
     #[ORM\Column(nullable: true)]
     #[Assert\Range(
@@ -92,7 +92,7 @@ class Infraction
     /**
      * Validation croisée exécutée automatiquement par le Validator Symfony.
      *
-     * [ORAL - Pourquoi un #[Assert\Callback] ?]
+     * Pourquoi un #[Assert\Callback ?]
      * Les contraintes simples (#[Assert\NotBlank], #[Assert\Range]) ne vérifient qu'un seul champ.
      * Ici on a deux règles croisées entre plusieurs champs :
      * 1. Au moins une sanction : amende (fineAmount) OU/ET pénalité (penaltyPoints).

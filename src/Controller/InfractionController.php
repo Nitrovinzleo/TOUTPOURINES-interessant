@@ -17,7 +17,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * Contrôleur des infractions (amendes et/ou pénalités).
  *
- * [ORAL - Consignes couvertes]
+ * Consignes couvertes
  * 1. POST /api/infractions : infliger une amende ou/et une pénalité à une écurie OU un pilote
  *    (protégé par ROLE_ADMIN à la fois dans security.yaml ET via #[IsGranted('ROLE_ADMIN')] -> défense en profondeur).
  * 2. GET  /api/infractions : lister toutes les infractions avec filtres combinables
@@ -108,7 +108,7 @@ class InfractionController extends AbstractController
     /**
      * Inflige une amende et/ou une pénalité à une écurie OU un pilote.
      *
-     * [ORAL - Double protection ROLE_ADMIN]
+     * Double protection ROLE_ADMIN
      * En plus de `access_control` dans `security.yaml`, l'attribut `#[IsGranted('ROLE_ADMIN')]`
      * garantit qu'un utilisateur simple (`ROLE_USER`) recevra automatiquement un code HTTP 403 Forbidden.
      */

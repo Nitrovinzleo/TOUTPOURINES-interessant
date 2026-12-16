@@ -8,7 +8,7 @@ use Doctrine\Persistence\ObjectManager;
 
 /**
  * Fixtures des marques de moteurs F1.
- * [ORAL] Les constantes REF_* permettent à TeamFixtures de récupérer ces objets via `getReference()`
+ * Les constantes REF_* permettent à TeamFixtures de récupérer ces objets via `getReference()`
  * sans refaire de requête SQL.
  */
 class EngineFixtures extends Fixture

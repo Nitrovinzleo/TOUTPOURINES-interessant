@@ -1,10 +1,10 @@
 security:
-    # [ORAL] Hashage automatique sécurisé (bcrypt/argon2id selon l'environnement PHP).
+    # Hashage automatique sécurisé (bcrypt/argon2id selon l'environnement PHP).
     # On ne stocke JAMAIS un mot de passe en clair en base de données.
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
-    # [ORAL] Le UserProvider indique à Symfony où charger l'utilisateur lors de la connexion :
+    # Le UserProvider indique à Symfony où charger l'utilisateur lors de la connexion :
     # depuis l'entité Doctrine App\Entity\User via la colonne `username`.
     providers:
         app_user_provider:
@@ -18,7 +18,7 @@ security:
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
 
-        # [ORAL - Firewall 1 : Connexion JWT]
+        # Firewall 1 : Connexion JWT
         # Intercepte uniquement POST /api/login_check en mode `stateless: true` (pas de session PHP/cookie).
         # Si username + password sont valides -> LexikJWT génère et signe un token JWT avec la clé privée RSA.
         login:
@@ -32,7 +32,7 @@ security:
                 success_handler: lexik_jwt_authentication.handler.authentication_success
                 failure_handler: lexik_jwt_authentication.handler.authentication_failure
 
-        # [ORAL - Firewall 2 : Protection de toute l'API]
+        # Firewall 2 : Protection de toute l'API
         # Toutes les routes sous /api/* exigent un header `Authorization: Bearer <token>`.
         # LexikJWT vérifie la signature du token avec la clé publique RSA (`config/jwt/public.pem`).
         api:
@@ -41,7 +41,7 @@ security:
             provider: app_user_provider
             jwt: ~
 
-    # [ORAL - Contrôle d'accès (évalué du haut vers le bas, la PREMIÈRE règle qui matche gagne)]
+    # Contrôle d'accès (évalué du haut vers le bas, la PREMIÈRE règle qui matche gagne)
     access_control:
         # 1. La route de login doit rester publique sinon personne ne peut obtenir son JWT.
         - { path: ^/api/login_check, roles: PUBLIC_ACCESS }
@@ -55,7 +55,7 @@ security:
         # 4. Consigne : "sécuriser l'ensemble de ces routes" -> toutes les autres routes /api/* nécessitent un JWT valide.
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
-    # [ORAL] Hiérarchie des rôles : un ROLE_ADMIN hérite automatiquement des droits de ROLE_USER.
+    # Hiérarchie des rôles : un ROLE_ADMIN hérite automatiquement des droits de ROLE_USER.
     role_hierarchy:
         ROLE_ADMIN: ROLE_USER
 

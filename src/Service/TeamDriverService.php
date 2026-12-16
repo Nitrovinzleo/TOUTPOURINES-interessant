@@ -13,7 +13,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 /**
  * Service métier chargé de la modification des pilotes d'une écurie.
  *
- * [ORAL - Règles métier vérifiées par ce service]
+ * Règles métier vérifiées par ce service
  * 1. Une écurie ne peut JAMAIS avoir plus de 3 pilotes (`Team::MAX_DRIVERS = 3`).
  * 2. Une écurie ne peut JAMAIS avoir plus de 2 pilotes titulaires (`Team::MAX_STARTERS = 2`).
  * 3. Un pilote ne peut courir que pour une seule écurie et ne peut JAMAIS être sans écurie.
@@ -54,7 +54,7 @@ class TeamDriverService
 
         $driversInput = $payload['drivers'];
 
-        // [ORAL] Contrôle immédiat sur le payload : impossible d'envoyer plus de 3 pilotes
+        // Contrôle immédiat sur le payload : impossible d'envoyer plus de 3 pilotes
         if (count($driversInput) > Team::MAX_DRIVERS) {
             throw new BusinessRuleException(
                 sprintf('Une écurie ne peut pas avoir plus de %d pilotes.', Team::MAX_DRIVERS),
@@ -161,7 +161,7 @@ class TeamDriverService
             $updatedDrivers[] = $driver;
         }
 
-        // [ORAL - Vérification finale sur l'état complet de l'écurie AVANT le flush()]
+        // Vérification finale sur l'état complet de l'écurie AVANT le flush()
         // Comme rien n'a encore été envoyé en base (`flush()` pas encore appelé),
         // si une règle métier échoue ici, aucune modification partielle n'est enregistrée !
         if ($team->getDrivers()->count() > Team::MAX_DRIVERS) {

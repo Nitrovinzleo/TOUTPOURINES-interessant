@@ -20,7 +20,7 @@ class TeamRepository extends ServiceEntityRepository
 
     /**
      * Récupère toutes les écuries avec leur moteur et leurs pilotes en une seule requête SQL (JOIN).
-     * [ORAL] Évite le problème "N+1 queries" de Doctrine quand on parcourt la liste des écuries.
+     * Évite le problème "N+1 queries" de Doctrine quand on parcourt la liste des écuries.
      *
      * @return Team[]
      */

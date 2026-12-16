@@ -21,7 +21,7 @@ class DriverRepository extends ServiceEntityRepository
     /**
      * Retourne uniquement les pilotes titulaires de la saison avec leur écurie et son moteur.
      *
-     * [ORAL - Pourquoi un QueryBuilder avec innerJoin + addSelect ?]
+     * Pourquoi un QueryBuilder avec innerJoin + addSelect ?
      * 1. On filtre directement en SQL sur `d.role = :role` ('titulaire') avec un paramètre lié
      *    (protection contre les injections SQL).
      * 2. `innerJoin('d.team', 't')->addSelect('t')` charge l'écurie en même temps (pas de N+1).

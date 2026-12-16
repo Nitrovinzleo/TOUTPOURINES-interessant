@@ -11,7 +11,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 /**
  * Entité Team (Écurie de Formule 1).
  *
- * [ORAL - Règles métier du sujet couvertes par cette entité]
+ * Règles métier du sujet couvertes par cette entité
  * 1. Nom spécifique entre 3 et 100 caractères (unique en base).
  * 2. Possède obligatoirement un moteur (`engine`, ManyToOne, nullable: false).
  * 3. Possède au maximum 3 pilotes (`MAX_DRIVERS = 3`), dont 2 titulaires maximum (`MAX_STARTERS = 2`),
@@ -21,7 +21,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'team')]
 class Team
 {
-    // [ORAL] Constantes métier directement liées à la consigne :
+    // Constantes métier directement liées à la consigne :
     // "3 pilotes par écurie. Il est impossible d'en avoir plus de 3 et seul 2 peuvent être titulaires."
     public const int MAX_DRIVERS = 3;
     public const int MAX_STARTERS = 2;
@@ -46,7 +46,7 @@ class Team
 
     /**
      * Moteur associé à l'écurie.
-     * [ORAL] `ManyToOne` + `nullable: false` garantit au niveau SQL (NOT NULL + FOREIGN KEY)
+     * `ManyToOne` + `nullable: false` garantit au niveau SQL (NOT NULL + FOREIGN KEY)
      * qu'aucune écurie ne peut exister sans moteur.
      */
     #[ORM\ManyToOne(inversedBy: 'teams')]
@@ -132,7 +132,7 @@ class Team
 
     /**
      * Compte le nombre actuel de pilotes titulaires dans l'écurie.
-     * [ORAL] Utile pour vérifier la limite de 2 titulaires maximum.
+     * Utile pour vérifier la limite de 2 titulaires maximum.
      */
     public function countStarters(): int
     {

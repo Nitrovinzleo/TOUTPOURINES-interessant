@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Migration initiale MySQL 8.0 : création des tables engine, team, driver, infraction et user.
  *
- * [ORAL - À quoi sert cette migration ?]
+ * À quoi sert cette migration ?
  * Elle permet de versionner le schéma SQL de la base de données dans Git.
  * Sur n'importe quel poste (ex: celui du correcteur), `php bin/console doctrine:migrations:migrate`
  * recrée exactement les mêmes tables, index, clés uniques et clés étrangères sur MySQL.
