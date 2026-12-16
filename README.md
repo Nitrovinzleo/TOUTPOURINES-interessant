@@ -3,7 +3,7 @@
 ## Membres du groupe
 
 - **Vincent**
-- **Mattis**
+- **Mattis Daquin** (`mattis.daquin@efrei.net`)
 
 ---
 
@@ -87,6 +87,7 @@ php -S 127.0.0.1:8000 -t public
 ```
 
 L'API est alors accessible sur `http://127.0.0.1:8000`.
+Une interface HTML de démonstration interactive est également disponible sur `http://127.0.0.1:8000/demo.html` pour tester toutes les routes, le JWT, les filtres et la suspension automatique en un clic.
 
 ---
 
