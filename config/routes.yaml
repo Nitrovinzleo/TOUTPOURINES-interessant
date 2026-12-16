@@ -1,11 +1,14 @@
 # yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
 
-# This file is the entry point to configure the routes of your app.
-# Methods with the #[Route] attribute are automatically imported.
-# See also https://symfony.com/doc/current/routing.html
-
-# To list all registered routes, run the following command:
-#   bin/console debug:router
-
+# Point d'entrée du routage Symfony.
+# Toutes les routes déclarées par attribut #[Route] dans src/Controller sont chargées automatiquement.
 controllers:
     resource: routing.controllers
+
+# [ORAL - Pourquoi cette route n'a pas de méthode PHP dans un contrôleur ?]
+# Elle est interceptée directement par le firewall `login` (`json_login`) de Symfony Security
+# + LexikJWTAuthenticationBundle : on envoie {"username": "...", "password": "..."} en POST,
+# et Symfony vérifie le mot de passe haché puis retourne automatiquement {"token": "<JWT>"}.
+api_login_check:
+    path: /api/login_check
+    methods: [POST]
