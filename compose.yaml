@@ -1,0 +1,19 @@
+# Configuration Docker Compose optionnelle (si vous préférez lancer MySQL via Docker au lieu de WAMP64)
+services:
+  database:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: f1_infractions
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - database_data:/var/lib/mysql:rw
+
+volumes:
+  database_data:
