@@ -7,6 +7,15 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+/**
+ * Entité User (Utilisateurs de l'API sécurisée par JWT).
+ *
+ * [ORAL - Comment fonctionnent les rôles et l'authentification ?]
+ * - Implémente UserInterface (identifiant = username, rôles = ROLE_USER / ROLE_ADMIN)
+ *   et PasswordAuthenticatedUserInterface (mot de passe haché via UserPasswordHasherInterface).
+ * - `getRoles()` garantit que tout utilisateur possède au minimum `ROLE_USER`.
+ * - Seuls les comptes avec `ROLE_ADMIN` peuvent infliger des infractions (POST /api/infractions).
+ */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_USERNAME', fields: ['username'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
